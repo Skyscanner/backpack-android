@@ -250,14 +250,6 @@ internal val RangeSliderState.coercedActiveRangeStartAsFraction
 internal val RangeSliderState.coercedActiveRangeEndAsFraction
     get() = calcFraction(trackRange.start, trackRange.endInclusive, endValue)
 
-internal val SliderState.coercedValueAsFraction
-    get() =
-        calcFraction(
-            trackRange.start,
-            trackRange.endInclusive,
-            value.coerceIn(trackRange.start, trackRange.endInclusive),
-        )
-
 private fun stepsToTickFractions(steps: Int): FloatArray {
     return if (steps == 0) floatArrayOf() else FloatArray(steps + 2) { it.toFloat() / (steps + 1) }
 }
