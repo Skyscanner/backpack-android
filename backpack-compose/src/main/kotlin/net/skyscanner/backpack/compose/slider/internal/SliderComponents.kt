@@ -245,17 +245,17 @@ private fun DrawScope.drawTrack(
 }
 
 internal val RangeSliderState.coercedActiveRangeStartAsFraction
-    get() = calcFraction(valueRange.start, valueRange.endInclusive, activeRangeStart)
+    get() = calcFraction(trackRange.start, trackRange.endInclusive, startValue)
 
 internal val RangeSliderState.coercedActiveRangeEndAsFraction
-    get() = calcFraction(valueRange.start, valueRange.endInclusive, activeRangeEnd)
+    get() = calcFraction(trackRange.start, trackRange.endInclusive, endValue)
 
 internal val SliderState.coercedValueAsFraction
     get() =
         calcFraction(
-            valueRange.start,
-            valueRange.endInclusive,
-            value.coerceIn(valueRange.start, valueRange.endInclusive),
+            trackRange.start,
+            trackRange.endInclusive,
+            value.coerceIn(trackRange.start, trackRange.endInclusive),
         )
 
 private fun stepsToTickFractions(steps: Int): FloatArray {

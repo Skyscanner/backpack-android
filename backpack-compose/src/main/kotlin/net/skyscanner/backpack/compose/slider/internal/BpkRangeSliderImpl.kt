@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.RangeSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -68,6 +69,22 @@ internal fun BpkRangeSliderImpl(
 ) {
     val startInteractionSource = remember { MutableInteractionSource() }
     val endInteractionSource = remember { MutableInteractionSource() }
+    val rangeSliderState = remember(steps, minValue, maxValue) {
+        RangeSliderState(
+            startValue = value.start,
+            endValue = value.endInclusive,
+            steps = steps,
+            trackRange = minValue..maxValue,
+        )
+    }
+    // Move the upper bound first when the controlled range shifts beyond the previous end.
+    if (value.start > rangeSliderState.endValue) {
+        rangeSliderState.endValue = value.endInclusive
+        rangeSliderState.startValue = value.start
+    } else {
+        rangeSliderState.startValue = value.start
+        rangeSliderState.endValue = value.endInclusive
+    }
 
     val isLowerThumbBeingTouched = startInteractionSource.collectIsDraggedAsState().value
     val isUpperThumbBeingTouched = endInteractionSource.collectIsDraggedAsState().value
@@ -76,14 +93,12 @@ internal fun BpkRangeSliderImpl(
 
     val sliderContent: @Composable (Modifier) -> Unit = { sliderModifier ->
         RangeSlider(
-            value = value,
+            state = rangeSliderState,
             onValueChange = onValueChange,
             modifier = sliderModifier,
             enabled = enabled,
-            startInteractionSource = startInteractionSource,
-            endInteractionSource = endInteractionSource,
-            valueRange = minValue..maxValue,
-            steps = steps,
+            startThumbInteractionSource = startInteractionSource,
+            endThumbInteractionSource = endInteractionSource,
             onValueChangeFinished = onValueChangeFinished,
             startThumb = {
                 if (isLowerThumbBeingTouched && lowerThumbLabel != null) {
