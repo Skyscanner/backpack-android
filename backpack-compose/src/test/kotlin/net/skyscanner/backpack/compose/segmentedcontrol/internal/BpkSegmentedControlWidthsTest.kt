@@ -102,6 +102,37 @@ class BpkSegmentedControlWidthsTest {
     }
 
     @Test
+    fun `given any needs and available width, when distributing, then widths add up to the available width`() {
+        val failures = mutableListOf<String>()
+        (1..5).forEach { count ->
+            allNeeds(count, maxNeed = 6).forEach { needs ->
+                (0..30).forEach { available ->
+                    val widths = distributeSegmentWidths(available, needs)
+                    if (widths.sum() != available || widths.any { it < 0 }) {
+                        failures += "available=$available needs=$needs widths=$widths"
+                    }
+                }
+            }
+        }
+        assertTrue(failures.take(5).joinToString("\n") + "\n(${failures.size} failures)", failures.isEmpty())
+    }
+
+    private fun allNeeds(count: Int, maxNeed: Int): List<List<Int>> =
+        if (count == 0) {
+            listOf(emptyList())
+        } else {
+            allNeeds(count - 1, maxNeed).flatMap { rest -> (0..maxNeed).map { rest + it } }
+        }
+
+    @Test
+    fun `given a zero weight before weights that round up, when converting to widths, then widths still add up to the total`() {
+        val widths = listOf(0f, 1f, 1f, 1f, 1f, 1f, 1f).toWidths(total = 3)
+
+        assertEquals(3, widths.sum())
+        assertTrue(widths.all { it >= 0 })
+    }
+
+    @Test
     fun `given no width is available, when distributing, then every button gets zero width`() {
         assertEquals(listOf(0, 0, 0), distributeSegmentWidths(available = 0, needs = listOf(120, 80, 60)))
     }

@@ -57,7 +57,6 @@ import net.skyscanner.backpack.compose.tokens.BpkElevation
 import net.skyscanner.backpack.compose.tokens.BpkSpacing
 import net.skyscanner.backpack.compose.tokens.internal.BpkSegmentedControlColors
 import kotlin.math.roundToInt
-import kotlin.math.sign
 
 private const val BpkAnimationDurationMs = 50
 private val BpkSegmentedControlHeight = 32.dp
@@ -158,7 +157,7 @@ private fun shareWidthsKeepingShortLabelsWhole(available: Int, needs: List<Int>)
     var remaining = available
     var unsettled = needs.size
     while (unsettled > 0) {
-        val fitting = needs.indices.filter { !settled[it] && needs[it] * unsettled <= remaining }
+        val fitting = needs.indices.filter { !settled[it] && needs[it] <= remaining / unsettled }
         if (fitting.isEmpty()) break
         fitting.forEach {
             settled[it] = true
@@ -171,16 +170,20 @@ private fun shareWidthsKeepingShortLabelsWhole(available: Int, needs: List<Int>)
     return needs.indices.map { if (settled[it]) needs[it] else shared[next++] }
 }
 
-private fun List<Float>.toWidths(total: Int): List<Int> {
+internal fun List<Float>.toWidths(total: Int): List<Int> {
     val sum = sum()
     if (total <= 0 || sum <= 0f) return map { 0 }
     val unit = total / sum
     val rounded = map { (unit * it).roundToInt() }
     var remainder = total - rounded.sum()
     return rounded.map { width ->
-        val adjustment = remainder.sign
+        val adjustment = when {
+            remainder > 0 -> 1
+            remainder < 0 && width > 0 -> -1
+            else -> 0
+        }
         remainder -= adjustment
-        (width + adjustment).coerceAtLeast(0)
+        width + adjustment
     }
 }
 

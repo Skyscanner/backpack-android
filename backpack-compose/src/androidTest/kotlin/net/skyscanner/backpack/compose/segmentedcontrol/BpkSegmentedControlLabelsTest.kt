@@ -21,12 +21,16 @@ package net.skyscanner.backpack.compose.segmentedcontrol
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -68,12 +72,14 @@ class BpkSegmentedControlLabelsTest {
     }
 
     @Test
-    fun givenLabelsThatCannotAllFit_whenShown_thenButtonsStillFillTheControlWidth() {
+    fun givenLabelsThatCannotAllFit_whenShown_thenButtonsStillSpanTheWholeControl() {
         setContent(VERY_LONG_LABELS, width = NARROW_WIDTH)
 
-        val total = VERY_LONG_LABELS.sumOf { buttonWidth(it).value.toDouble() }
-        assertTrue(total <= NARROW_WIDTH.value)
-        assertTrue(total >= NARROW_WIDTH.value - DIVIDERS_AND_TOLERANCE_DP)
+        val control = composeTestRule.onNodeWithTag(CONTROL_TAG).fetchSemanticsNode().boundsInRoot
+        val first = buttonBounds(VERY_LONG_LABELS.first())
+        val last = buttonBounds(VERY_LONG_LABELS.last())
+        assertEquals(control.left, first.left, PIXEL_TOLERANCE)
+        assertEquals(control.right, last.right, PIXEL_TOLERANCE)
     }
 
     @Test
@@ -84,6 +90,9 @@ class BpkSegmentedControlLabelsTest {
         assertFalse(isLabelEllipsized(ONE_VERY_LONG_LABEL[1]))
         assertFalse(isLabelEllipsized(ONE_VERY_LONG_LABEL[2]))
     }
+
+    private fun buttonBounds(label: String): Rect =
+        composeTestRule.onNode(hasText(label) and isSelectable()).fetchSemanticsNode().boundsInRoot
 
     private fun buttonWidth(label: String): Dp =
         composeTestRule.onNode(hasText(label) and isSelectable()).getUnclippedBoundsInRoot().width
@@ -108,6 +117,7 @@ class BpkSegmentedControlLabelsTest {
             BpkTheme {
                 Box(modifier = Modifier.width(width)) {
                     BpkSegmentedControl(
+                        modifier = Modifier.testTag(CONTROL_TAG),
                         buttonContents = labels,
                         onItemClick = {},
                         selectedIndex = 0,
@@ -122,7 +132,8 @@ class BpkSegmentedControlLabelsTest {
         val CONTROL_WIDTH = 343.dp
         val NARROW_WIDTH = 240.dp
         const val WIDTH_TOLERANCE_DP = 1f
-        const val DIVIDERS_AND_TOLERANCE_DP = 4f
+        const val PIXEL_TOLERANCE = 1f
+        const val CONTROL_TAG = "segmentedControl"
         val GERMAN_LABELS = listOf("Hin- und Rückflug", "Nur Hinflug", "Gabelflug")
         val ENGLISH_LABELS = listOf("Return", "One way", "Multi-city")
         val ONE_VERY_LONG_LABEL = listOf("Eine sehr lange Beschriftung die nicht passt", "Hinflug", "Gabelflug")
