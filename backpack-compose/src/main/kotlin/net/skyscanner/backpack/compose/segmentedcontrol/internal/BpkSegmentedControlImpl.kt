@@ -24,7 +24,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -40,9 +39,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import net.skyscanner.backpack.compose.segmentedcontrol.BpkSegmentedControlStyle
 import net.skyscanner.backpack.compose.text.BpkText
@@ -52,6 +54,8 @@ import net.skyscanner.backpack.compose.tokens.BpkBorderRadius
 import net.skyscanner.backpack.compose.tokens.BpkElevation
 import net.skyscanner.backpack.compose.tokens.BpkSpacing
 import net.skyscanner.backpack.compose.tokens.internal.BpkSegmentedControlColors
+import kotlin.math.roundToInt
+import kotlin.math.sign
 
 private const val BpkAnimationDurationMs = 50
 private val BpkSegmentedControlHeight = 32.dp
@@ -66,8 +70,23 @@ internal fun BpkSegmentedControlImpl(
     type: BpkSegmentedControlStyle,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+    Layout(
+        content = {
+            buttonContents.forEachIndexed { index, content ->
+                if (index > 0) {
+                    VerticalDivider(
+                        color = getDividerColor(index, selectedIndex),
+                    )
+                }
+                BpkSegmentedControlButton(
+                    isSelected = selectedIndex == index,
+                    type = type,
+                    content = content,
+                    onItemClick = { onItemClick(index) },
+                )
+            }
+        },
+        measurePolicy = SegmentedControlMeasurePolicy,
         modifier = modifier
             .applyShadow(shadow)
             .clip(ButtonShape)
@@ -75,21 +94,85 @@ internal fun BpkSegmentedControlImpl(
             .fillMaxWidth()
             .background(type.toColor())
             .selectableGroup(),
-    ) {
-        buttonContents.forEachIndexed { index, content ->
+    )
+}
+
+private val SegmentedControlMeasurePolicy = MeasurePolicy { measurables, constraints ->
+    val height = constraints.maxHeight
+    val buttons = measurables.filterIndexed { index, _ -> index % 2 == 0 }
+    val dividers = measurables.filterIndexed { index, _ -> index % 2 == 1 }
+
+    val dividerPlaceables = dividers.map { it.measure(Constraints(maxHeight = height)) }
+    val needs = buttons.map { it.maxIntrinsicWidth(height) }
+    val width = if (constraints.hasBoundedWidth) {
+        constraints.maxWidth
+    } else {
+        needs.sum() + dividerPlaceables.sumOf { it.width }
+    }
+
+    val available = (width - dividerPlaceables.sumOf { it.width }).coerceAtLeast(0)
+    val widths = distributeSegmentWidths(available, needs)
+    val buttonPlaceables = buttons.mapIndexed { index, button ->
+        button.measure(Constraints.fixed(widths[index], height))
+    }
+
+    layout(width, height) {
+        var x = 0
+        buttonPlaceables.forEachIndexed { index, button ->
             if (index > 0) {
-                VerticalDivider(
-                    color = getDividerColor(index, selectedIndex),
-                )
+                val divider = dividerPlaceables[index - 1]
+                divider.placeRelative(x, (height - divider.height) / 2)
+                x += divider.width
             }
-            BpkSegmentedControlButton(
-                modifier = Modifier.weight(1f),
-                isSelected = selectedIndex == index,
-                type = type,
-                content = content,
-                onItemClick = { onItemClick(index) },
-            )
+            button.placeRelative(x, 0)
+            x += button.width
         }
+    }
+}
+
+internal fun distributeSegmentWidths(available: Int, needs: List<Int>): List<Int> {
+    if (needs.isEmpty()) return emptyList()
+    val equalShare = available / needs.size
+    val total = needs.sum()
+    val weights = when {
+        needs.all { it <= equalShare } -> List(needs.size) { 1f }
+        total <= available -> {
+            val extra = (available - total).toFloat() / needs.size
+            needs.map { it + extra }
+        }
+        else -> shareWidthsKeepingShortLabelsWhole(available, needs)
+    }
+    return weights.toWidths(available)
+}
+
+private fun shareWidthsKeepingShortLabelsWhole(available: Int, needs: List<Int>): List<Float> {
+    val widths = FloatArray(needs.size)
+    val settled = BooleanArray(needs.size)
+    var remaining = available.toFloat()
+    var unsettled = needs.size
+    while (unsettled > 0) {
+        val share = remaining / unsettled
+        val fitting = needs.indices.filter { !settled[it] && needs[it] <= share }
+        if (fitting.isEmpty()) break
+        fitting.forEach {
+            widths[it] = needs[it].toFloat()
+            settled[it] = true
+            remaining -= needs[it]
+            unsettled--
+        }
+    }
+    val share = if (unsettled > 0) remaining / unsettled else 0f
+    return needs.indices.map { if (settled[it]) widths[it] else share }
+}
+
+private fun List<Float>.toWidths(total: Int): List<Int> {
+    val unit = total / sum()
+    val rounded = map { (unit * it).roundToInt() }
+    var remainder = total - rounded.sum()
+    return rounded.map { width ->
+        val adjustment = remainder.sign
+        remainder -= adjustment
+        (width + adjustment).coerceAtLeast(0)
     }
 }
 
@@ -99,10 +182,9 @@ private fun BpkSegmentedControlButton(
     type: BpkSegmentedControlStyle,
     content: String,
     onItemClick: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .selectable(
                 selected = isSelected,
