@@ -18,12 +18,18 @@
 
 package net.skyscanner.backpack.compose.cardlist.stack
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -151,10 +157,55 @@ class BpkStackCardListAdaptiveTest(
             val first = boundsOf("card-0")
             val second = boundsOf("card-1")
             val controls = boundsOf("controls")
-            assertTrue(controls.width > first.width + second.width)
+            assertEquals(first.left, controls.left, 1f)
+            assertEquals(second.right, controls.right, 1f)
             assertTrue(controls.bottom <= first.top)
         },
     ) { WindowWidth(TABLET_WINDOW_WIDTH) { ListFixture() } }
+
+    @Test
+    @Variants(BpkTestVariant.Default)
+    fun cardStateSurvivesColumnChange() {
+        val windowWidth = mutableStateOf(TABLET_WIDTH)
+        snap(
+            width = 650.dp,
+            assertion = {
+                onNodeWithTag("card-0").performClick()
+                onNodeWithTag("card-2").performClick()
+                assertSingleColumn()
+                assertTaps(card0 = 1, card1 = 0, card2 = 1)
+
+                runOnIdle { windowWidth.value = TABLET_WINDOW_WIDTH }
+                waitForIdle()
+                assertTwoColumns()
+                assertTaps(card0 = 1, card1 = 0, card2 = 1)
+
+                runOnIdle { windowWidth.value = TABLET_WIDTH }
+                waitForIdle()
+                assertSingleColumn()
+                assertTaps(card0 = 1, card1 = 0, card2 = 1)
+            },
+        ) { WindowWidth(windowWidth.value) { ListFixture(card = { StatefulCard(it) }) } }
+    }
+
+    @Test
+    @Variants(BpkTestVariant.Default)
+    fun controlsExtendThroughHorizontalContentPadding() = snap(
+        width = 650.dp,
+        assertion = {
+            val inset = with(density) { CONTENT_INSET.toPx() }
+            val list = boundsOf("list")
+            val controls = boundsOf("controls")
+            assertEquals(list.left, controls.left, 1f)
+            assertEquals(list.right, controls.right, 1f)
+            assertEquals(list.left + inset, boundsOf("card-0").left, 1f)
+            assertEquals(list.right - inset, boundsOf("card-1").right, 1f)
+        },
+    ) {
+        WindowWidth(TABLET_WINDOW_WIDTH) {
+            ListFixture(contentPadding = PaddingValues(horizontal = CONTENT_INSET))
+        }
+    }
 
     @Test
     @Variants(BpkTestVariant.Default)
@@ -199,18 +250,28 @@ class BpkStackCardListAdaptiveTest(
         assertTrue(last.top > first.top)
     }
 
+    private fun ComposeTestRule.assertTaps(card0: Int, card1: Int, card2: Int) {
+        onNodeWithText("Card 0 taps $card0").assertExists()
+        onNodeWithText("Card 1 taps $card1").assertExists()
+        onNodeWithText("Card 2 taps $card2").assertExists()
+    }
+
     @Composable
     private fun ListFixture(
         count: Int = 3,
         expandable: Boolean = false,
         controls: Boolean = true,
         empty: Boolean = true,
+        contentPadding: PaddingValues = PaddingValues(0.dp),
+        card: @Composable (Int) -> Unit = { Card(it) },
     ) {
         BpkStackCardList(
             title = "Destinations",
             totalCount = count,
+            modifier = Modifier.testTag("list"),
             isInScrollableContainer = stackType.isInScrollableContainer,
-            useTwoColumnsOnTablet = true,
+            useTwoColumnsWhenWide = true,
+            contentPadding = contentPadding,
             accessoryStyle = if (expandable && count > 2) {
                 BpkStackCardAccessoryStyle.Expand(collapsedCount = 2, expandText = "More", collapsedText = "Less")
             } else null,
@@ -220,12 +281,25 @@ class BpkStackCardListAdaptiveTest(
             emptyContent = if (empty) {
                 { BpkButton(text = "Find a destination", onClick = {}) }
             } else null,
-        ) { Card(it) }
+            content = card,
+        )
     }
 
     @Composable
     private fun Card(index: Int) {
         Box(Modifier.fillMaxWidth().height(48.dp).testTag("card-$index")) { BpkText("Card $index") }
+    }
+
+    @Composable
+    private fun StatefulCard(index: Int) {
+        var taps by remember { mutableIntStateOf(0) }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .testTag("card-$index")
+                .clickable { taps++ },
+        ) { BpkText("Card $index taps $taps") }
     }
 
     @Composable
@@ -251,3 +325,4 @@ class BpkStackCardListAdaptiveTest(
 }
 
 private const val TABLET_WINDOW_WIDTH = TABLET_WIDTH + 1
+private val CONTENT_INSET = 24.dp

@@ -22,6 +22,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -261,7 +262,7 @@ class BpkStackCardListTest : BpkSnapshotTest() {
         BpkStackCardList(
             title = stringResource(R.string.card_list_title),
             totalCount = 5,
-            useTwoColumnsOnTablet = true,
+            useTwoColumnsWhenWide = true,
             controlsContent = { CategoryChips(selectedIndex = 0) },
         ) { index -> StackItem(dataList[index]) }
     }
@@ -273,7 +274,7 @@ class BpkStackCardListTest : BpkSnapshotTest() {
             title = stringResource(R.string.card_list_title),
             totalCount = 5,
             isInScrollableContainer = true,
-            useTwoColumnsOnTablet = true,
+            useTwoColumnsWhenWide = true,
             controlsContent = { CategoryChips(selectedIndex = 0) },
         ) { index -> StackItem(dataList[index]) }
     }
@@ -287,6 +288,25 @@ class BpkStackCardListTest : BpkSnapshotTest() {
             controlsContent = { CategoryChips(selectedIndex = 1) },
             emptyContent = {
                 BpkButton(text = stringResource(R.string.card_list_find_destination), onClick = {})
+            },
+        ) { index -> StackItem(dataList[index]) }
+    }
+
+    @Test
+    fun columnStackWithChipRailScrollingEdgeToEdge() = snap(padding = 0.dp) {
+        BpkStackCardList(
+            title = stringResource(R.string.card_list_title),
+            totalCount = 1,
+            isInScrollableContainer = true,
+            contentPadding = PaddingValues(horizontal = BpkSpacing.Base),
+            controlsContent = {
+                BpkSingleSelectChipGroup(
+                    chips = listOf("All", "Flights", "Hotels", "Car hire", "Saved", "Recent", "Upcoming")
+                        .map { BpkSingleChipItem(it) },
+                    selectedIndex = 0,
+                    onItemClicked = {},
+                    contentPadding = PaddingValues(horizontal = BpkSpacing.Base),
+                )
             },
         ) { index -> StackItem(dataList[index]) }
     }

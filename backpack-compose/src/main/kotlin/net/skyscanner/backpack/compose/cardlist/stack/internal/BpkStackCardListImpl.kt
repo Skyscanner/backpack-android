@@ -22,17 +22,24 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
 import net.skyscanner.backpack.compose.button.BpkButton
 import net.skyscanner.backpack.compose.button.BpkButtonIconPosition
 import net.skyscanner.backpack.compose.button.BpkButtonType
@@ -55,7 +62,8 @@ internal fun BpkStackCardListImpl(
     headerButton: BpkSectionHeaderButton? = null,
     accessibilityHeaderTagEnabled: Boolean? = true,
     isInScrollableContainer: Boolean = false,
-    useTwoColumnsOnTablet: Boolean = false,
+    useTwoColumnsWhenWide: Boolean = false,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
     controlsContent: (@Composable () -> Unit)? = null,
     emptyContent: (@Composable () -> Unit)? = null,
     content: @Composable ((Int) -> Unit),
@@ -84,7 +92,7 @@ internal fun BpkStackCardListImpl(
         else -> totalCount
     }
 
-    val columnCount = if (useTwoColumnsOnTablet && isTablet()) 2 else 1
+    val columnCount = if (useTwoColumnsWhenWide && isTablet()) 2 else 1
     val visibleEmptyContent = if (totalCount == 0) emptyContent else null
 
     if (isInScrollableContainer) {
@@ -99,6 +107,7 @@ internal fun BpkStackCardListImpl(
             totalCount = totalCount,
             targetCount = targetCount,
             columnCount = columnCount,
+            contentPadding = contentPadding,
             controlsContent = controlsContent,
             emptyContent = visibleEmptyContent,
             content = content,
@@ -115,6 +124,7 @@ internal fun BpkStackCardListImpl(
             totalCount = totalCount,
             targetCount = targetCount,
             columnCount = columnCount,
+            contentPadding = contentPadding,
             controlsContent = controlsContent,
             emptyContent = visibleEmptyContent,
             accessoryStyle = accessoryStyle,
@@ -136,12 +146,18 @@ private fun ExpandableColumn(
     totalCount: Int,
     targetCount: Int,
     columnCount: Int,
+    contentPadding: PaddingValues,
     controlsContent: (@Composable () -> Unit)?,
     emptyContent: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
     content: @Composable (Int) -> Unit,
 ) {
-    Column(modifier = modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(BpkSpacing.Base)) {
+    Column(
+        modifier = modifier
+            .animateContentSize()
+            .padding(contentPadding),
+        verticalArrangement = Arrangement.spacedBy(BpkSpacing.Base),
+    ) {
         BpkSectionHeader(
             title = title,
             description = description,
@@ -150,7 +166,9 @@ private fun ExpandableColumn(
             accessibilityHeaderTagEnabled = accessibilityHeaderTagEnabled,
         )
 
-        controlsContent?.let { slot -> Box(Modifier.fillMaxWidth()) { slot() } }
+        controlsContent?.let { slot ->
+            Box(Modifier.extendThroughHorizontalPadding(contentPadding).fillMaxWidth()) { slot() }
+        }
         if (emptyContent != null) {
             Box(Modifier.fillMaxWidth()) { emptyContent() }
         } else {
@@ -210,13 +228,20 @@ private fun ExpandableLazyColumn(
     targetCount: Int,
     accessoryStyle: BpkStackCardAccessoryStyle?,
     columnCount: Int,
+    contentPadding: PaddingValues,
     controlsContent: (@Composable () -> Unit)?,
     emptyContent: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
     content: @Composable ((Int) -> Unit),
 ) {
-    LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(BpkSpacing.Base)) {
-        item {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(columnCount),
+        modifier = modifier,
+        contentPadding = contentPadding,
+        verticalArrangement = Arrangement.spacedBy(BpkSpacing.Base),
+        horizontalArrangement = Arrangement.spacedBy(BpkSpacing.Base),
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
             BpkSectionHeader(
                 title = title,
                 description = description,
@@ -227,26 +252,24 @@ private fun ExpandableLazyColumn(
         }
 
         controlsContent?.let { slot ->
-            item { Box(Modifier.fillMaxWidth().animateItem()) { slot() } }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Box(
+                    Modifier
+                        .animateItem()
+                        .extendThroughHorizontalPadding(contentPadding)
+                        .fillMaxWidth(),
+                ) { slot() }
+            }
         }
         if (emptyContent != null) {
-            item { Box(Modifier.fillMaxWidth().animateItem()) { emptyContent() } }
-        } else if (columnCount == 1) {
-            items(targetCount) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Box(Modifier.fillMaxWidth().animateItem()) { emptyContent() }
+            }
+        } else {
+            items(targetCount, key = { "card-$it" }) {
                 Box(Modifier.animateItem()) {
                     content(it)
                 }
-            }
-        } else {
-            val rowCount = (targetCount + columnCount - 1) / columnCount
-            items(rowCount) { row ->
-                CardRow(
-                    firstIndex = row * columnCount,
-                    targetCount = targetCount,
-                    columnCount = columnCount,
-                    modifier = Modifier.animateItem(),
-                    content = content,
-                )
             }
         }
 
@@ -255,7 +278,7 @@ private fun ExpandableLazyColumn(
                 is BpkStackCardAccessoryStyle.Expand -> {
                     val expandedCount = it.expandedCount ?: totalCount
                     if (expandedCount > MINIMUM_EXPANDED_COUNT) {
-                        item(it.expandText) {
+                        item(it.expandText, span = { GridItemSpan(maxLineSpan) }) {
                             BpkButton(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -276,7 +299,7 @@ private fun ExpandableLazyColumn(
 
                 is BpkStackCardAccessoryStyle.Button -> {
                     if (headerButton == null) {
-                        item(it.title) {
+                        item(it.title, span = { GridItemSpan(maxLineSpan) }) {
                             BpkButton(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -296,37 +319,68 @@ private fun ExpandableLazyColumn(
     }
 }
 
+/**
+ * Lays the cards out in [columnCount] equal-width columns. Every card is always emitted the same way,
+ * so changing [columnCount] only re-measures the cards and keeps their state.
+ */
 @Composable
 private fun StackCards(targetCount: Int, columnCount: Int, content: @Composable (Int) -> Unit) {
-    Column(modifier = Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(BpkSpacing.Base)) {
-        if (columnCount == 1) {
+    Layout(
+        modifier = Modifier.animateContentSize(),
+        content = {
             for (index in 0 until targetCount) {
-                content(index)
+                Box { content(index) }
             }
+        },
+    ) { measurables, constraints ->
+        val spacing = BpkSpacing.Base.roundToPx()
+        val fixedColumnWidth = if (constraints.hasBoundedWidth) {
+            ((constraints.maxWidth - spacing * (columnCount - 1)) / columnCount).coerceAtLeast(0)
         } else {
-            for (firstIndex in 0 until targetCount step columnCount) {
-                CardRow(firstIndex = firstIndex, targetCount = targetCount, columnCount = columnCount, content = content)
+            null
+        }
+        val cardConstraints = fixedColumnWidth?.let {
+            Constraints(minWidth = it, maxWidth = it, maxHeight = constraints.maxHeight)
+        } ?: constraints.copy(minWidth = 0, minHeight = 0)
+        val placeables = measurables.map { it.measure(cardConstraints) }
+        val columnWidth = fixedColumnWidth ?: placeables.maxOfOrNull { it.width } ?: 0
+        val rows = placeables.chunked(columnCount)
+        val rowHeights = rows.map { row -> row.maxOf { it.height } }
+        val height = rowHeights.sum() + spacing * (rows.size - 1).coerceAtLeast(0)
+        val width = if (constraints.hasBoundedWidth) {
+            constraints.maxWidth
+        } else {
+            columnWidth * columnCount + spacing * (columnCount - 1)
+        }
+
+        layout(width, height.coerceIn(constraints.minHeight, constraints.maxHeight)) {
+            var y = 0
+            rows.forEachIndexed { rowIndex, row ->
+                row.forEachIndexed { columnIndex, placeable ->
+                    placeable.placeRelative(columnIndex * (columnWidth + spacing), y)
+                }
+                y += rowHeights[rowIndex] + spacing
             }
         }
     }
 }
 
-@Composable
-private fun CardRow(
-    firstIndex: Int,
-    targetCount: Int,
-    columnCount: Int,
-    modifier: Modifier = Modifier,
-    content: @Composable (Int) -> Unit,
-) {
-    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(BpkSpacing.Base)) {
-        for (index in firstIndex until firstIndex + columnCount) {
-            if (index < targetCount) {
-                Box(Modifier.weight(1f)) { content(index) }
-            } else {
-                Spacer(Modifier.weight(1f))
-            }
-        }
+/**
+ * Widens the content to cover the horizontal [padding] around it, so scrolling content such as a
+ * chip rail can scroll to the list's edges. The content is responsible for its own inset.
+ */
+private fun Modifier.extendThroughHorizontalPadding(
+    padding: PaddingValues,
+): Modifier = layout { measurable, constraints ->
+    val start = padding.calculateStartPadding(layoutDirection).roundToPx()
+    val end = padding.calculateEndPadding(layoutDirection).roundToPx()
+    if (!constraints.hasBoundedWidth || start + end == 0) {
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    } else {
+        val width = constraints.maxWidth + start + end
+        val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+        layout(constraints.maxWidth, placeable.height) { placeable.placeRelative(-start, 0) }
     }
 }
 

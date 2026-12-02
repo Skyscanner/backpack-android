@@ -46,7 +46,7 @@
 |-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | <img src="https://raw.githubusercontent.com/Skyscanner/backpack-android/main/docs/compose/CardList/screenshots/stack-with-button-accessory-and-section-header-button.png" alt="CardList component" width="375" /> | <img src="https://raw.githubusercontent.com/Skyscanner/backpack-android/main/docs/compose/CardList/screenshots/stack-with-button-accessory-and-section-header-button_dm.png" alt="CardList component - dark mode" width="375" /> |
 
-## Stack with controls content, empty content and tablet columns
+## Stack with controls content, empty content and two columns when wide
 
 | Day                                                                                                                                                                                            | Night                                                                                                                                                                                                         |
 |------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -334,30 +334,36 @@ BpkStackCardList(
 }
 ```
 
-# Stack with controls content, empty content and tablet columns
+# Stack with controls content, empty content and two columns when wide
 
 These options work with both the lazy and the column (`isInScrollableContainer = true`) variants.
 
 * `controlsContent` (optional): shown full width below the section header, including when there are no cards. Use it for things like filter chips. The caller owns any state inside it.
 * `emptyContent` (optional): shown instead of the cards and accessory when `totalCount` is `0`.
-* `useTwoColumnsOnTablet` (defaults to `false`): shows the cards in two equal-width columns when the window is wider than 769 dp (the Backpack tablet breakpoint), and in one column otherwise. It updates when the window is resized or rotated.
+* `contentPadding` (defaults to none): padding around the list's content. Its horizontal part is not applied to `controlsContent`, which extends to the list's edges so a scrolling chip rail isn't cut off. Supply the inset inside the controls yourself, e.g. `BpkSingleSelectChipGroup(contentPadding = PaddingValues(horizontal = BpkSpacing.Base))`, or `Modifier.padding(horizontal = BpkSpacing.Base)` for content that doesn't scroll.
+    * If your controls scroll horizontally, pass the list's horizontal inset as `contentPadding` instead of padding the list with `modifier`. Padding from `modifier` also applies to the controls, so a chip rail would be cut off at that inset.
+* `useTwoColumnsWhenWide` (defaults to `false`): shows the cards in two equal-width columns when wide, and in one column otherwise. On Android, "wide" means the current window is wider than 769 dp (the Backpack tablet breakpoint). This is measured on the whole window, not on the space available to the list. It updates when the window is resized or rotated.
     * The section header, `controlsContent`, `emptyContent` and accessory always span the full width.
     * An odd last card keeps its column width, and columns follow the layout direction.
     * `totalCount`, `collapsedCount`, `expandedCount` and the `content` index always count cards, not rows.
+    * Each card's state is kept when the number of columns changes.
 * The expanded or collapsed state is kept when `totalCount` changes or drops to `0`, as long as the same `BpkStackCardList` stays in the composition.
 * Pass `accessoryStyle = null` when every card already fits, so no expand button is shown.
 
 ```Kotlin
+import androidx.compose.foundation.layout.PaddingValues
 import net.skyscanner.backpack.compose.button.BpkButton
 import net.skyscanner.backpack.compose.cardlist.stack.BpkStackCardAccessoryStyle
 import net.skyscanner.backpack.compose.cardlist.stack.BpkStackCardList
 import net.skyscanner.backpack.compose.chipgroup.single.BpkSingleSelectChipGroup
+import net.skyscanner.backpack.compose.tokens.BpkSpacing
 
 BpkStackCardList(
     title = stringResource(R.string.card_list_title),
     totalCount = selectedCards.size,
     isInScrollableContainer = true,
-    useTwoColumnsOnTablet = true,
+    useTwoColumnsWhenWide = true,
+    contentPadding = PaddingValues(horizontal = BpkSpacing.Base),
     accessoryStyle = if (selectedCards.size > 2) {
         BpkStackCardAccessoryStyle.Expand(
             expandText = stringResource(R.string.card_list_show_more),
@@ -370,6 +376,7 @@ BpkStackCardList(
             chips = chips,
             selectedIndex = selectedIndex,
             onItemClicked = { selectedIndex = chips.indexOf(it) },
+            contentPadding = PaddingValues(horizontal = BpkSpacing.Base),
         )
     },
     emptyContent = {

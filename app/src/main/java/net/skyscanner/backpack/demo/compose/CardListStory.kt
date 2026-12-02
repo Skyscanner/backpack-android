@@ -23,6 +23,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -429,8 +430,8 @@ fun AdaptiveCardListStackStory(modifier: Modifier = Modifier) {
         BpkStackCardList(
             title = stringResource(R.string.card_list_title),
             totalCount = selectedCards.size,
-            modifier = Modifier.padding(start = BpkSpacing.Base, end = BpkSpacing.Base),
-            useTwoColumnsOnTablet = true,
+            useTwoColumnsWhenWide = true,
+            contentPadding = PaddingValues(horizontal = BpkSpacing.Base),
             accessoryStyle = if (selectedCards.size > 2) {
                 BpkStackCardAccessoryStyle.Expand(
                     collapsedCount = 2,
@@ -443,6 +444,7 @@ fun AdaptiveCardListStackStory(modifier: Modifier = Modifier) {
                     chips = chips,
                     selectedIndex = selectedIndex,
                     onItemClicked = { selectedIndex = chips.indexOf(it) },
+                    contentPadding = PaddingValues(horizontal = BpkSpacing.Base),
                 )
             },
             emptyContent = {
