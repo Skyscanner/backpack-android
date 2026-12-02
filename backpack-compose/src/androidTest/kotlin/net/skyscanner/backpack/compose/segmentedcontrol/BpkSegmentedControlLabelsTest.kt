@@ -25,8 +25,8 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -86,7 +86,7 @@ class BpkSegmentedControlLabelsTest {
     }
 
     private fun buttonWidth(label: String): Dp =
-        composeTestRule.onNodeWithText(label).getUnclippedBoundsInRoot().width
+        composeTestRule.onNode(hasText(label) and isSelectable()).getUnclippedBoundsInRoot().width
 
     private fun assertLabelIsNotEllipsized(label: String) {
         assertFalse("'$label' is ellipsized", isLabelEllipsized(label))

@@ -41,10 +41,12 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import net.skyscanner.backpack.compose.segmentedcontrol.BpkSegmentedControlStyle
 import net.skyscanner.backpack.compose.text.BpkText
@@ -75,6 +77,7 @@ internal fun BpkSegmentedControlImpl(
             buttonContents.forEachIndexed { index, content ->
                 if (index > 0) {
                     VerticalDivider(
+                        modifier = Modifier.layoutId(DividerLayoutId),
                         color = getDividerColor(index, selectedIndex),
                     )
                 }
@@ -97,18 +100,23 @@ internal fun BpkSegmentedControlImpl(
     )
 }
 
+private const val ButtonLayoutId = "button"
+private const val DividerLayoutId = "divider"
+
 private val SegmentedControlMeasurePolicy = MeasurePolicy { measurables, constraints ->
     val height = constraints.maxHeight
-    val buttons = measurables.filterIndexed { index, _ -> index % 2 == 0 }
-    val dividers = measurables.filterIndexed { index, _ -> index % 2 == 1 }
+    val buttons = measurables.filter { it.layoutId == ButtonLayoutId }
+    val dividers = measurables.filter { it.layoutId == DividerLayoutId }
 
     val dividerPlaceables = dividers.map { it.measure(Constraints(maxHeight = height)) }
     val needs = buttons.map { it.maxIntrinsicWidth(height) }
-    val width = if (constraints.hasBoundedWidth) {
-        constraints.maxWidth
-    } else {
-        needs.sum() + dividerPlaceables.sumOf { it.width }
-    }
+    val width = constraints.constrainWidth(
+        if (constraints.hasBoundedWidth) {
+            constraints.maxWidth
+        } else {
+            needs.sum() + dividerPlaceables.sumOf { it.width }
+        },
+    )
 
     val available = (width - dividerPlaceables.sumOf { it.width }).coerceAtLeast(0)
     val widths = distributeSegmentWidths(available, needs)
@@ -166,7 +174,9 @@ private fun shareWidthsKeepingShortLabelsWhole(available: Int, needs: List<Int>)
 }
 
 private fun List<Float>.toWidths(total: Int): List<Int> {
-    val unit = total / sum()
+    val sum = sum()
+    if (total <= 0 || sum <= 0f) return map { 0 }
+    val unit = total / sum
     val rounded = map { (unit * it).roundToInt() }
     var remainder = total - rounded.sum()
     return rounded.map { width ->
@@ -185,6 +195,7 @@ private fun BpkSegmentedControlButton(
 ) {
     Box(
         modifier = Modifier
+            .layoutId(ButtonLayoutId)
             .fillMaxSize()
             .selectable(
                 selected = isSelected,

@@ -84,6 +84,21 @@ class BpkSegmentedControlWidthsTest {
     }
 
     @Test
+    fun `given no width is available, when distributing, then every button gets zero width`() {
+        assertEquals(listOf(0, 0, 0), distributeSegmentWidths(available = 0, needs = listOf(120, 80, 60)))
+    }
+
+    @Test
+    fun `given no width is available and a single button, when distributing, then it gets zero width`() {
+        assertEquals(listOf(0), distributeSegmentWidths(available = 0, needs = listOf(120)))
+    }
+
+    @Test
+    fun `given buttons with no need, when distributing, then the width is split equally`() {
+        assertEquals(listOf(100, 100, 100), distributeSegmentWidths(available = 300, needs = listOf(0, 0, 0)))
+    }
+
+    @Test
     fun `given a single button, when distributing, then it gets the whole width`() {
         assertEquals(listOf(300), distributeSegmentWidths(available = 300, needs = listOf(500)))
     }
