@@ -39,36 +39,46 @@ class BpkTopNavBarTitleTest {
 
     @Test
     fun givenShortArabicTitle_whenExpandedInRtl_thenTitleIsNotEllipsized() {
-        setContent(title = ARABIC_TITLE, layoutDirection = LayoutDirection.Rtl)
+        setContent(title = ARABIC_TITLE, layoutDirection = LayoutDirection.Rtl, status = TopNavBarStatus.Expanded)
+
+        assertTitlesAreNotEllipsized(ARABIC_TITLE)
+    }
+
+    @Test
+    fun givenShortArabicTitle_whenCollapsedInRtl_thenTitleIsNotEllipsized() {
+        setContent(title = ARABIC_TITLE, layoutDirection = LayoutDirection.Rtl, status = TopNavBarStatus.Collapsed)
 
         assertTitlesAreNotEllipsized(ARABIC_TITLE)
     }
 
     @Test
     fun givenShortEnglishTitle_whenExpanded_thenTitleIsNotEllipsized() {
-        setContent(title = ENGLISH_TITLE, layoutDirection = LayoutDirection.Ltr)
+        setContent(title = ENGLISH_TITLE, layoutDirection = LayoutDirection.Ltr, status = TopNavBarStatus.Expanded)
 
         assertTitlesAreNotEllipsized(ENGLISH_TITLE)
     }
 
     private fun assertTitlesAreNotEllipsized(title: String) {
-        val nodes = composeTestRule.onAllNodes(hasText(title), useUnmergedTree = true).fetchSemanticsNodes()
-        assertTrue("Expected the title to be displayed", nodes.isNotEmpty())
-        nodes.forEach { node ->
-            val results = mutableListOf<TextLayoutResult>()
-            node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
-            val layout = results.single()
+        val layouts = composeTestRule.onAllNodes(hasText(title), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .mapNotNull { node ->
+                val results = mutableListOf<TextLayoutResult>()
+                node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
+                results.firstOrNull()
+            }
+        assertTrue("Expected a text layout for the title '$title'", layouts.isNotEmpty())
+        layouts.forEach { layout ->
             assertFalse("Title '$title' is ellipsized", layout.isLineEllipsized(0))
             assertFalse("Title '$title' overflows its width", layout.didOverflowWidth)
         }
     }
 
-    private fun setContent(title: String, layoutDirection: LayoutDirection) {
+    private fun setContent(title: String, layoutDirection: LayoutDirection, status: TopNavBarStatus) {
         composeTestRule.setContent {
             BpkTheme {
                 CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
                     BpkTopNavBar(
-                        state = rememberFixedTopAppBarState(TopNavBarStatus.Expanded),
+                        state = rememberFixedTopAppBarState(status),
                         navIcon = NavIcon.Close(contentDescription = "Close", onClick = {}),
                         title = title,
                         style = NavBarStyle.SurfaceContrast,

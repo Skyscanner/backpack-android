@@ -93,10 +93,14 @@ class BpkSegmentedControlLabelsTest {
     }
 
     private fun isLabelEllipsized(label: String): Boolean {
-        val node = composeTestRule.onAllNodes(hasText(label), useUnmergedTree = true).fetchSemanticsNodes().first()
-        val results = mutableListOf<TextLayoutResult>()
-        node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
-        return results.single().isLineEllipsized(0)
+        val layout = composeTestRule.onAllNodes(hasText(label), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .firstNotNullOfOrNull { node ->
+                val results = mutableListOf<TextLayoutResult>()
+                node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
+                results.firstOrNull()
+            }
+        return checkNotNull(layout) { "Expected a text layout for the label '$label'" }.isLineEllipsized(0)
     }
 
     private fun setContent(labels: List<String>, width: Dp = CONTROL_WIDTH) {
