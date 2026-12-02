@@ -22,6 +22,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -120,7 +121,7 @@ internal fun BpkTopNavBarImpl(
                 maxLines = 1,
                 style = BpkTheme.typography.heading2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.semantics { heading() },
+                modifier = Modifier.fillMaxWidth().semantics { heading() },
             )
         },
         smallTitle = {
@@ -129,7 +130,7 @@ internal fun BpkTopNavBarImpl(
                 maxLines = 1,
                 style = BpkTheme.typography.heading4,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.semantics { heading() },
+                modifier = Modifier.fillMaxWidth().semantics { heading() },
             )
         },
         modifier = modifier
