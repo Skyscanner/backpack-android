@@ -84,6 +84,24 @@ class BpkSegmentedControlWidthsTest {
     }
 
     @Test
+    fun `given a fractional share, when distributing, then a label that fits keeps its full width`() {
+        val widths = distributeSegmentWidths(available = 101, needs = listOf(10, 99, 99))
+
+        assertEquals(101, widths.sum())
+        assertEquals(10, widths.first())
+    }
+
+    @Test
+    fun `given any available width, when distributing, then a short label never loses width to rounding`() {
+        (60..130).forEach { available ->
+            val widths = distributeSegmentWidths(available = available, needs = listOf(10, 99, 99))
+
+            assertEquals("available=$available", available, widths.sum())
+            assertEquals("available=$available", 10, widths.first())
+        }
+    }
+
+    @Test
     fun `given no width is available, when distributing, then every button gets zero width`() {
         assertEquals(listOf(0, 0, 0), distributeSegmentWidths(available = 0, needs = listOf(120, 80, 60)))
     }

@@ -109,16 +109,17 @@ private val SegmentedControlMeasurePolicy = MeasurePolicy { measurables, constra
     val dividers = measurables.filter { it.layoutId == DividerLayoutId }
 
     val dividerPlaceables = dividers.map { it.measure(Constraints(maxHeight = height)) }
+    val dividersWidth = dividerPlaceables.sumOf { it.width }
     val needs = buttons.map { it.maxIntrinsicWidth(height) }
     val width = constraints.constrainWidth(
         if (constraints.hasBoundedWidth) {
             constraints.maxWidth
         } else {
-            needs.sum() + dividerPlaceables.sumOf { it.width }
+            needs.sum() + dividersWidth
         },
     )
 
-    val available = (width - dividerPlaceables.sumOf { it.width }).coerceAtLeast(0)
+    val available = (width - dividersWidth).coerceAtLeast(0)
     val widths = distributeSegmentWidths(available, needs)
     val buttonPlaceables = buttons.mapIndexed { index, button ->
         button.measure(Constraints.fixed(widths[index], height))
@@ -142,35 +143,32 @@ internal fun distributeSegmentWidths(available: Int, needs: List<Int>): List<Int
     if (needs.isEmpty()) return emptyList()
     val equalShare = available / needs.size
     val total = needs.sum()
-    val weights = when {
-        needs.all { it <= equalShare } -> List(needs.size) { 1f }
+    return when {
+        needs.all { it <= equalShare } -> List(needs.size) { 1f }.toWidths(available)
         total <= available -> {
             val extra = (available - total).toFloat() / needs.size
-            needs.map { it + extra }
+            needs.map { it + extra }.toWidths(available)
         }
         else -> shareWidthsKeepingShortLabelsWhole(available, needs)
     }
-    return weights.toWidths(available)
 }
 
-private fun shareWidthsKeepingShortLabelsWhole(available: Int, needs: List<Int>): List<Float> {
-    val widths = FloatArray(needs.size)
+private fun shareWidthsKeepingShortLabelsWhole(available: Int, needs: List<Int>): List<Int> {
     val settled = BooleanArray(needs.size)
-    var remaining = available.toFloat()
+    var remaining = available
     var unsettled = needs.size
     while (unsettled > 0) {
-        val share = remaining / unsettled
-        val fitting = needs.indices.filter { !settled[it] && needs[it] <= share }
+        val fitting = needs.indices.filter { !settled[it] && needs[it] * unsettled <= remaining }
         if (fitting.isEmpty()) break
         fitting.forEach {
-            widths[it] = needs[it].toFloat()
             settled[it] = true
             remaining -= needs[it]
             unsettled--
         }
     }
-    val share = if (unsettled > 0) remaining / unsettled else 0f
-    return needs.indices.map { if (settled[it]) widths[it] else share }
+    val shared = List(unsettled) { 1f }.toWidths(remaining)
+    var next = 0
+    return needs.indices.map { if (settled[it]) needs[it] else shared[next++] }
 }
 
 private fun List<Float>.toWidths(total: Int): List<Int> {
