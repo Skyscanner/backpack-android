@@ -38,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import net.skyscanner.backpack.compose.button.BpkButton
 import net.skyscanner.backpack.compose.button.BpkButtonIconPosition
@@ -327,38 +326,20 @@ private fun ExpandableLazyColumn(
 private fun StackCards(targetCount: Int, columnCount: Int, content: @Composable (Int) -> Unit) {
     Layout(
         modifier = Modifier.animateContentSize(),
-        content = {
-            for (index in 0 until targetCount) {
-                Box { content(index) }
-            }
-        },
+        content = { repeat(targetCount) { Box { content(it) } } },
     ) { measurables, constraints ->
+        require(constraints.hasBoundedWidth) { "BpkStackCardList's width should be bound by parent." }
         val spacing = BpkSpacing.Base.roundToPx()
-        val fixedColumnWidth = if (constraints.hasBoundedWidth) {
-            ((constraints.maxWidth - spacing * (columnCount - 1)) / columnCount).coerceAtLeast(0)
-        } else {
-            null
-        }
-        val cardConstraints = fixedColumnWidth?.let {
-            Constraints(minWidth = it, maxWidth = it, maxHeight = constraints.maxHeight)
-        } ?: constraints.copy(minWidth = 0, minHeight = 0)
-        val placeables = measurables.map { it.measure(cardConstraints) }
-        val columnWidth = fixedColumnWidth ?: placeables.maxOfOrNull { it.width } ?: 0
-        val rows = placeables.chunked(columnCount)
+        val columnWidth = ((constraints.maxWidth - spacing * (columnCount - 1)) / columnCount).coerceAtLeast(0)
+        val cardConstraints = constraints.copy(minWidth = columnWidth, maxWidth = columnWidth, minHeight = 0)
+        val rows = measurables.map { it.measure(cardConstraints) }.chunked(columnCount)
         val rowHeights = rows.map { row -> row.maxOf { it.height } }
         val height = rowHeights.sum() + spacing * (rows.size - 1).coerceAtLeast(0)
-        val width = if (constraints.hasBoundedWidth) {
-            constraints.maxWidth
-        } else {
-            columnWidth * columnCount + spacing * (columnCount - 1)
-        }
 
-        layout(width, height.coerceIn(constraints.minHeight, constraints.maxHeight)) {
+        layout(constraints.maxWidth, height.coerceIn(constraints.minHeight, constraints.maxHeight)) {
             var y = 0
             rows.forEachIndexed { rowIndex, row ->
-                row.forEachIndexed { columnIndex, placeable ->
-                    placeable.placeRelative(columnIndex * (columnWidth + spacing), y)
-                }
+                row.forEachIndexed { column, card -> card.placeRelative(column * (columnWidth + spacing), y) }
                 y += rowHeights[rowIndex] + spacing
             }
         }
