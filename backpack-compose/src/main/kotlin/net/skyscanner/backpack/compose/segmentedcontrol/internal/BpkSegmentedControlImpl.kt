@@ -24,7 +24,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -40,9 +39,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import net.skyscanner.backpack.compose.segmentedcontrol.BpkSegmentedControlStyle
 import net.skyscanner.backpack.compose.text.BpkText
@@ -52,6 +56,7 @@ import net.skyscanner.backpack.compose.tokens.BpkBorderRadius
 import net.skyscanner.backpack.compose.tokens.BpkElevation
 import net.skyscanner.backpack.compose.tokens.BpkSpacing
 import net.skyscanner.backpack.compose.tokens.internal.BpkSegmentedControlColors
+import kotlin.math.roundToInt
 
 private const val BpkAnimationDurationMs = 50
 private val BpkSegmentedControlHeight = 32.dp
@@ -66,8 +71,24 @@ internal fun BpkSegmentedControlImpl(
     type: BpkSegmentedControlStyle,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+    Layout(
+        content = {
+            buttonContents.forEachIndexed { index, content ->
+                if (index > 0) {
+                    VerticalDivider(
+                        modifier = Modifier.layoutId(DividerLayoutId),
+                        color = getDividerColor(index, selectedIndex),
+                    )
+                }
+                BpkSegmentedControlButton(
+                    isSelected = selectedIndex == index,
+                    type = type,
+                    content = content,
+                    onItemClick = { onItemClick(index) },
+                )
+            }
+        },
+        measurePolicy = SegmentedControlMeasurePolicy,
         modifier = modifier
             .applyShadow(shadow)
             .clip(ButtonShape)
@@ -75,21 +96,89 @@ internal fun BpkSegmentedControlImpl(
             .fillMaxWidth()
             .background(type.toColor())
             .selectableGroup(),
-    ) {
-        buttonContents.forEachIndexed { index, content ->
+    )
+}
+
+private const val ButtonLayoutId = "button"
+private const val DividerLayoutId = "divider"
+
+private val SegmentedControlMeasurePolicy = MeasurePolicy { measurables, constraints ->
+    val height = constraints.maxHeight
+    val buttons = measurables.filter { it.layoutId == ButtonLayoutId }
+    val dividers = measurables.filter { it.layoutId == DividerLayoutId }
+
+    val dividerPlaceables = dividers.map { it.measure(Constraints(maxHeight = height)) }
+    val dividersWidth = dividerPlaceables.sumOf { it.width }
+    val needs = buttons.map { it.maxIntrinsicWidth(height) }
+    val width = constraints.constrainWidth(
+        if (constraints.hasBoundedWidth) {
+            constraints.maxWidth
+        } else {
+            needs.sum() + dividersWidth
+        },
+    )
+
+    val available = (width - dividersWidth).coerceAtLeast(0)
+    val widths = distributeSegmentWidths(available, needs)
+    val buttonPlaceables = buttons.mapIndexed { index, button ->
+        button.measure(Constraints.fixed(widths[index], height))
+    }
+
+    layout(width, height) {
+        var x = 0
+        buttonPlaceables.forEachIndexed { index, button ->
             if (index > 0) {
-                VerticalDivider(
-                    color = getDividerColor(index, selectedIndex),
-                )
+                val divider = dividerPlaceables[index - 1]
+                divider.placeRelative(x, (height - divider.height) / 2)
+                x += divider.width
             }
-            BpkSegmentedControlButton(
-                modifier = Modifier.weight(1f),
-                isSelected = selectedIndex == index,
-                type = type,
-                content = content,
-                onItemClick = { onItemClick(index) },
-            )
+            button.placeRelative(x, 0)
+            x += button.width
         }
+    }
+}
+
+internal fun distributeSegmentWidths(available: Int, needs: List<Int>): List<Int> {
+    if (needs.isEmpty()) return emptyList()
+    val equalWidths = List(needs.size) { 1f }.toWidths(available)
+    val total = needs.sum()
+    return when {
+        needs.indices.all { needs[it] <= equalWidths[it] } -> equalWidths
+        total <= available -> {
+            val extra = (available - total).toFloat() / needs.size
+            needs.map { it + extra }.toWidths(available)
+        }
+        else -> shareWidthsKeepingShortLabelsWhole(available, needs)
+    }
+}
+
+private fun shareWidthsKeepingShortLabelsWhole(available: Int, needs: List<Int>): List<Int> {
+    val settled = BooleanArray(needs.size)
+    var remaining = available
+    var unsettled = needs.size
+    while (unsettled > 0) {
+        val fitting = needs.indices.filter { !settled[it] && needs[it] <= remaining / unsettled }
+        if (fitting.isEmpty()) break
+        fitting.forEach {
+            settled[it] = true
+            remaining -= needs[it]
+            unsettled--
+        }
+    }
+    val shared = List(unsettled) { 1f }.toWidths(remaining)
+    var next = 0
+    return needs.indices.map { if (settled[it]) needs[it] else shared[next++] }
+}
+
+internal fun List<Float>.toWidths(total: Int): List<Int> {
+    val sum = sum().toDouble()
+    if (total <= 0 || sum <= 0.0) return map { 0 }
+    var cumulative = 0.0
+    var previousEdge = 0
+    return mapIndexed { index, weight ->
+        cumulative += weight
+        val edge = if (index == lastIndex) total else (total * cumulative / sum).roundToInt()
+        (edge - previousEdge).also { previousEdge = edge }
     }
 }
 
@@ -99,10 +188,10 @@ private fun BpkSegmentedControlButton(
     type: BpkSegmentedControlStyle,
     content: String,
     onItemClick: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = modifier
+        modifier = Modifier
+            .layoutId(ButtonLayoutId)
             .fillMaxSize()
             .selectable(
                 selected = isSelected,
