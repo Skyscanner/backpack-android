@@ -171,19 +171,14 @@ private fun shareWidthsKeepingShortLabelsWhole(available: Int, needs: List<Int>)
 }
 
 internal fun List<Float>.toWidths(total: Int): List<Int> {
-    val sum = sum()
-    if (total <= 0 || sum <= 0f) return map { 0 }
-    val unit = total / sum
-    val rounded = map { (unit * it).roundToInt() }
-    var remainder = total - rounded.sum()
-    return rounded.map { width ->
-        val adjustment = when {
-            remainder > 0 -> 1
-            remainder < 0 && width > 0 -> -1
-            else -> 0
-        }
-        remainder -= adjustment
-        width + adjustment
+    val sum = sum().toDouble()
+    if (total <= 0 || sum <= 0.0) return map { 0 }
+    var cumulative = 0.0
+    var previousEdge = 0
+    return mapIndexed { index, weight ->
+        cumulative += weight
+        val edge = if (index == lastIndex) total else (total * cumulative / sum).roundToInt()
+        (edge - previousEdge).also { previousEdge = edge }
     }
 }
 

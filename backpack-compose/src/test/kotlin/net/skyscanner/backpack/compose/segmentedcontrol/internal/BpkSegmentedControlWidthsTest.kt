@@ -117,6 +117,34 @@ class BpkSegmentedControlWidthsTest {
         assertTrue(failures.take(5).joinToString("\n") + "\n(${failures.size} failures)", failures.isEmpty())
     }
 
+    @Test
+    fun `given labels that fit together, when distributing, then no label gets less than it needs`() {
+        forEveryCase { available, needs, widths ->
+            if (needs.sum() <= available) {
+                needs.indices.forEach { assertTrue("available=$available needs=$needs widths=$widths", widths[it] >= needs[it]) }
+            }
+        }
+    }
+
+    @Test
+    fun `given labels that cannot all fit, when distributing, then a label that fits an equal share keeps its exact need`() {
+        forEveryCase { available, needs, widths ->
+            if (needs.sum() > available) {
+                needs.indices.filter { needs[it] <= available / needs.size }.forEach {
+                    assertEquals("available=$available needs=$needs widths=$widths", needs[it], widths[it])
+                }
+            }
+        }
+    }
+
+    private fun forEveryCase(check: (available: Int, needs: List<Int>, widths: List<Int>) -> Unit) {
+        (1..5).forEach { count ->
+            allNeeds(count, maxNeed = 6).forEach { needs ->
+                (1..30).forEach { available -> check(available, needs, distributeSegmentWidths(available, needs)) }
+            }
+        }
+    }
+
     private fun allNeeds(count: Int, maxNeed: Int): List<List<Int>> =
         if (count == 0) {
             listOf(emptyList())
