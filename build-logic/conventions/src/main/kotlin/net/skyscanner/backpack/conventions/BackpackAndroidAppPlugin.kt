@@ -36,6 +36,7 @@ class BackpackAndroidAppPlugin : Plugin<Project> {
 
             extensions.configure<ApplicationExtension> {
                 compileSdk = SdkVersions.COMPILE_SDK
+                compileSdkMinor = SdkVersions.COMPILE_SDK_MINOR
 
                 defaultConfig {
                     minSdk = SdkVersions.MIN_SDK

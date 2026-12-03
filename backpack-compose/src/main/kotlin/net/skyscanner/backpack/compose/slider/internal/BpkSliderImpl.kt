@@ -21,6 +21,7 @@ package net.skyscanner.backpack.compose.slider.internal
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -38,13 +39,16 @@ fun BpkSliderImpl(
     onValueChangeFinished: (() -> Unit)? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
 ) {
+    val sliderState = remember(steps, minValue, maxValue) {
+        SliderState(value = value, steps = steps, trackRange = minValue..maxValue)
+    }
+    sliderState.value = value
+
     Slider(
-        value = value,
+        state = sliderState,
         onValueChange = onValueChange,
         modifier = modifier,
         enabled = enabled,
-        valueRange = minValue..maxValue,
-        steps = steps,
         onValueChangeFinished = onValueChangeFinished,
         interactionSource = interactionSource,
         colors = sliderColors(),
