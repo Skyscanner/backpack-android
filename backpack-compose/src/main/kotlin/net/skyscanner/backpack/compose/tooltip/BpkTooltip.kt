@@ -182,7 +182,7 @@ fun BpkTooltip(
                         )
                     },
                     colors = TooltipDefaults.richTooltipColors(
-                        containerColor = BpkTheme.colors.surfaceDefault,
+                        containerColor = BpkTheme.colors.surfaceElevated,
                         contentColor = BpkTheme.colors.textPrimary,
                         titleContentColor = BpkTheme.colors.textPrimary,
                         actionContentColor = BpkTheme.colors.textPrimary,

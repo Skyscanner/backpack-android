@@ -15,6 +15,8 @@ TalkBack navigation; grouping the text does not remove that repeated announcemen
 
 The body uses Backpack `bodyDefault` typography. The tooltip grows with its content up to the available window height; longer messages scroll independently while the title and close action stay visible.
 
+The tooltip uses `surfaceElevated` so it remains distinct from the page background in dark mode.
+
 ### Verification notes
 
 Outside-tap dismissal is validated on device. Robolectric Compose touch injection targets the
