@@ -45,6 +45,13 @@ class BpkSegmentedControlWidthsTest {
     }
 
     @Test
+    fun `given every label fits the slot it would get in equal widths, when distributing, then the equal widths are kept`() {
+        val widths = distributeSegmentWidths(available = 11, needs = listOf(3, 3, 4))
+
+        assertEquals(listOf(4, 3, 4), widths)
+    }
+
+    @Test
     fun `given one need exceeds its equal share but all fit together, when distributing, then every button gets its need`() {
         val needs = listOf(150, 100, 80)
 
@@ -105,7 +112,7 @@ class BpkSegmentedControlWidthsTest {
     fun `given any needs and available width, when distributing, then widths add up to the available width`() {
         val failures = mutableListOf<String>()
         (1..5).forEach { count ->
-            allNeeds(count, maxNeed = 6).forEach { needs ->
+            needsCombinations(count, maxNeed = 6).forEach { needs ->
                 (0..30).forEach { available ->
                     val widths = distributeSegmentWidths(available, needs)
                     if (widths.sum() != available || widths.any { it < 0 }) {
@@ -139,18 +146,20 @@ class BpkSegmentedControlWidthsTest {
 
     private fun forEveryCase(check: (available: Int, needs: List<Int>, widths: List<Int>) -> Unit) {
         (1..5).forEach { count ->
-            allNeeds(count, maxNeed = 6).forEach { needs ->
+            needsCombinations(count, maxNeed = 6).forEach { needs ->
                 (1..30).forEach { available -> check(available, needs, distributeSegmentWidths(available, needs)) }
             }
         }
     }
 
-    private fun allNeeds(count: Int, maxNeed: Int): List<List<Int>> =
-        if (count == 0) {
-            listOf(emptyList())
-        } else {
-            allNeeds(count - 1, maxNeed).flatMap { rest -> (0..maxNeed).map { rest + it } }
+    private fun needsCombinations(count: Int, maxNeed: Int): Sequence<List<Int>> {
+        val base = maxNeed + 1
+        val total = (1..count).fold(1) { acc, _ -> acc * base }
+        return (0 until total).asSequence().map { index ->
+            var rest = index
+            List(count) { (rest % base).also { rest /= base } }
         }
+    }
 
     @Test
     fun `given a zero weight before weights that round up, when converting to widths, then widths still add up to the total`() {

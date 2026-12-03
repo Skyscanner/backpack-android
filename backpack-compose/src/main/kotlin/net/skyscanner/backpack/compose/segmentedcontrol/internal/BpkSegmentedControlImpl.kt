@@ -140,10 +140,10 @@ private val SegmentedControlMeasurePolicy = MeasurePolicy { measurables, constra
 
 internal fun distributeSegmentWidths(available: Int, needs: List<Int>): List<Int> {
     if (needs.isEmpty()) return emptyList()
-    val equalShare = available / needs.size
+    val equalWidths = List(needs.size) { 1f }.toWidths(available)
     val total = needs.sum()
     return when {
-        needs.all { it <= equalShare } -> List(needs.size) { 1f }.toWidths(available)
+        needs.indices.all { needs[it] <= equalWidths[it] } -> equalWidths
         total <= available -> {
             val extra = (available - total).toFloat() / needs.size
             needs.map { it + extra }.toWidths(available)
