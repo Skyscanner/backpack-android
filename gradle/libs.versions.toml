@@ -1,7 +1,7 @@
 [versions]
 kotlin = "2.4.21"
 ksp = "2.3.14" # depends on Kotlin version
-compilerTesting = "0.14.0"
+compilerTesting = "0.15.0"
 destinations = "2.3.0" # update this alongside with compiler version
 
 androidPlugin = "9.5.2"
