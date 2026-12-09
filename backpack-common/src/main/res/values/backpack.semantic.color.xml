@@ -20,10 +20,12 @@
 
   <!-- THIS FILE IS AUTO GENERATED. DO NOT MODIFY! -->
 
+    <color name="bpkBorderLoyalty">#ffc9fc70</color>
     <color name="bpkCanvas">#ffffffff</color>
     <color name="bpkCanvasContrast">#ffeff3f8</color>
     <color name="bpkCoreAccent">#ff0062e3</color>
     <color name="bpkCoreEco">#ff0fa1a9</color>
+    <color name="bpkCoreLoyalty">#ffc9fc70</color>
     <color name="bpkCorePrimary">#ff05203c</color>
     <color name="bpkLine">#ffc1c7cf</color>
     <color name="bpkLineOnDark">#80ffffff</color>
@@ -42,6 +44,7 @@
     <color name="bpkSurfaceHero">#ff0062e3</color>
     <color name="bpkSurfaceHighlight">#ffe0e4e9</color>
     <color name="bpkSurfaceLowContrast">#fff5f7fa</color>
+    <color name="bpkSurfaceLoyalty">#ffc9fc70</color>
     <color name="bpkSurfaceSubtle">#ffe3f0ff</color>
     <color name="bpkSurfaceTint">#1affffff</color>
     <color name="bpkTextDisabled">#33000000</color>
@@ -49,6 +52,7 @@
     <color name="bpkTextError">#ffe70866</color>
     <color name="bpkTextHero">#ff0062e3</color>
     <color name="bpkTextLink">#ff0062e3</color>
+    <color name="bpkTextLoyalty">#ffc9fc70</color>
     <color name="bpkTextOnDark">#ffffffff</color>
     <color name="bpkTextOnLight">#ff161616</color>
     <color name="bpkTextPrimary">#ff161616</color>
