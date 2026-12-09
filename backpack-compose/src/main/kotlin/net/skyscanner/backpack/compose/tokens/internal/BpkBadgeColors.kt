@@ -26,6 +26,10 @@ import androidx.compose.ui.graphics.Color
 import net.skyscanner.backpack.compose.utils.dynamicColorOf
 
 internal object BpkBadgeColors {
+    internal val backgroundLoyalty: Color
+        @Composable
+        get() = dynamicColorOf(Color(0xFFC9FC70), Color(0xFFB8ED5C))
+
     internal val backgroundNormal: Color
         @Composable
         get() = dynamicColorOf(Color(0xFFEFF3F8), Color(0xFF243346))

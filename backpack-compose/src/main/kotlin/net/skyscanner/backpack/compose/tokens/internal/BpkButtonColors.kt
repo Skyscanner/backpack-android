@@ -70,6 +70,14 @@ internal object BpkButtonColors {
         @Composable
         get() = dynamicColorOf(Color(0xFF024DAF), Color(0xFFD1F7FF))
 
+    internal val loyaltyNormalBackground: Color
+        @Composable
+        get() = dynamicColorOf(Color(0xFFC9FC70), Color(0xFFB8ED5C))
+
+    internal val loyaltyPressedBackground: Color
+        @Composable
+        get() = dynamicColorOf(Color(0xFFA7C86C), Color(0xFFA7C86C))
+
     internal val primaryNormalBackground: Color
         @Composable
         get() = dynamicColorOf(Color(0xFF05203C), Color(0xFF024DAF))

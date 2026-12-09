@@ -20,6 +20,7 @@
 
   <!-- THIS FILE IS AUTO GENERATED. DO NOT MODIFY! -->
 
+    <color name="__privateBadgeBackgroundLoyalty">#ffc9fc70</color>
     <color name="__privateBadgeBackgroundNormal">#ffeff3f8</color>
     <color name="__privateBarTrackDefault">#ffe0e4e9</color>
     <color name="__privateBarTrackOnContrast">#ffffffff</color>
@@ -34,6 +35,8 @@
     <color name="__privateButtonLinkOnDarkNormalForeground">#ffffffff</color>
     <color name="__privateButtonLinkOnDarkPressedForeground">#80ffffff</color>
     <color name="__privateButtonLinkPressedForeground">#ff024daf</color>
+    <color name="__privateButtonLoyaltyNormalBackground">#ffc9fc70</color>
+    <color name="__privateButtonLoyaltyPressedBackground">#ffa7c86c</color>
     <color name="__privateButtonPrimaryNormalBackground">#ff05203c</color>
     <color name="__privateButtonPrimaryOnDarkDisabledBackground">#ffe0e4e9</color>
     <color name="__privateButtonPrimaryOnDarkDisabledForeground">#33000000</color>
