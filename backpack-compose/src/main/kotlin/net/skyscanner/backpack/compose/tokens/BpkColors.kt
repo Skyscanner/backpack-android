@@ -147,11 +147,11 @@ public class BpkColors private constructor(
         )
 
         public fun dark(
-            borderLoyalty: Color = Color(0xFFB8ED5C),
+            borderLoyalty: Color = Color(0xFFC4EB7F),
             canvas: Color = Color(0xFF010913),
             canvasContrast: Color = Color(0xFF010913),
             coreAccent: Color = Color(0xFF84E9FF),
-            coreLoyalty: Color = Color(0xFFB8ED5C),
+            coreLoyalty: Color = Color(0xFFC4EB7F),
             corePrimary: Color = Color(0xFF054184),
             line: Color = Color(0xFF44505F),
             lineOnDark: Color = Color(0xFF44505F),
@@ -159,7 +159,7 @@ public class BpkColors private constructor(
             scrim: Color = Color(0xB3000000),
             statusDangerFill: Color = Color(0xFFFFCADD),
             statusDangerSpot: Color = Color(0xFFFF649C),
-            statusLoyaltySpot: Color = Color(0xFFB8ED5C),
+            statusLoyaltySpot: Color = Color(0xFFC4EB7F),
             statusSuccessFill: Color = Color(0xFFB1FFE7),
             statusSuccessSpot: Color = Color(0xFF62F1C6),
             statusWarningFill: Color = Color(0xFFFBF1BB),
@@ -170,7 +170,7 @@ public class BpkColors private constructor(
             surfaceHero: Color = Color(0xFF010913),
             surfaceHighlight: Color = Color(0xFF243346),
             surfaceLowContrast: Color = Color(0xFF243346),
-            surfaceLoyalty: Color = Color(0xFFB8ED5C),
+            surfaceLoyalty: Color = Color(0xFFC4EB7F),
             surfaceSubtle: Color = Color(0xFF243346),
             surfaceTint: Color = Color(0x1AFFFFFF),
             textDisabled: Color = Color(0x33FFFFFF),

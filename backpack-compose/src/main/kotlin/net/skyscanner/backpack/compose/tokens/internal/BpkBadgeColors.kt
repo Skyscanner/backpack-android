@@ -28,7 +28,7 @@ import net.skyscanner.backpack.compose.utils.dynamicColorOf
 internal object BpkBadgeColors {
     internal val backgroundLoyalty: Color
         @Composable
-        get() = dynamicColorOf(Color(0xFFC9FC70), Color(0xFFB8ED5C))
+        get() = dynamicColorOf(Color(0xFFC9FC70), Color(0xFFC4EB7F))
 
     internal val backgroundNormal: Color
         @Composable
