@@ -36,7 +36,7 @@
     <color name="__privateButtonLinkOnDarkPressedForeground">#80ffffff</color>
     <color name="__privateButtonLinkPressedForeground">#ff024daf</color>
     <color name="__privateButtonLoyaltyNormalBackground">#ffc9fc70</color>
-    <color name="__privateButtonLoyaltyPressedBackground">#ffa7c86c</color>
+    <color name="__privateButtonLoyaltyPressedBackground">#ffb8ed5c</color>
     <color name="__privateButtonPrimaryNormalBackground">#ff05203c</color>
     <color name="__privateButtonPrimaryOnDarkDisabledBackground">#ffe0e4e9</color>
     <color name="__privateButtonPrimaryOnDarkDisabledForeground">#33000000</color>
