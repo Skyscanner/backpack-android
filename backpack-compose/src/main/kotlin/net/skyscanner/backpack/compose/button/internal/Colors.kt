@@ -78,6 +78,7 @@ private fun BpkButtonType.defaultBackgroundColor(): Color =
         BpkButtonType.SecondaryOnDark -> BpkButtonColors.secondaryOnDarkNormalBackground
         BpkButtonType.Destructive -> BpkButtonColors.destructiveNormalBackground
         BpkButtonType.Link, BpkButtonType.LinkOnDark -> Color.Transparent
+        BpkButtonType.Loyalty -> BpkButtonColors.loyaltyNormalBackground
     }
 
 @Composable
@@ -91,6 +92,7 @@ private fun BpkButtonType.pressedBackgroundColor(): Color =
         BpkButtonType.SecondaryOnDark -> BpkButtonColors.secondaryOnDarkPressedBackground
         BpkButtonType.Destructive -> BpkButtonColors.destructivePressedBackground
         BpkButtonType.Link, BpkButtonType.LinkOnDark -> Color.Transparent
+        BpkButtonType.Loyalty -> BpkButtonColors.loyaltyPressedBackground
     }
 
 @Composable
@@ -111,6 +113,7 @@ private fun BpkButtonType.defaultContentColor(): Color =
         BpkButtonType.Destructive -> BpkButtonColors.destructiveNormalForeground
         BpkButtonType.Link -> BpkTheme.colors.textPrimary
         BpkButtonType.LinkOnDark -> BpkTheme.colors.textOnDark
+        BpkButtonType.Loyalty -> BpkTheme.colors.textOnLight
     }
 
 @Composable
@@ -124,6 +127,7 @@ private fun BpkButtonType.pressedContentColor(): Color =
         BpkButtonType.Destructive -> BpkTheme.colors.textPrimaryInverse
         BpkButtonType.Link -> BpkTheme.colors.textPrimary
         BpkButtonType.LinkOnDark -> BpkButtonColors.linkOnDarkPressedForeground
+        BpkButtonType.Loyalty -> BpkTheme.colors.textOnLight
     }
 
 @Composable

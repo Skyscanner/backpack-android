@@ -56,6 +56,7 @@ enum class BpkButtonType {
     Destructive,
     Link,
     LinkOnDark,
+    Loyalty,
 }
 
 val BpkButtonShape: Shape
