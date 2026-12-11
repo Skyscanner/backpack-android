@@ -39,6 +39,7 @@ fun BpkIconBullet(
 }
 
 enum class BpkIconBulletSize {
+    ExtraSmall,
     Small,
     Medium,
     Large,

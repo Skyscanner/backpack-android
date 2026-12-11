@@ -4,7 +4,7 @@
 [![Class reference](https://img.shields.io/badge/Class%20reference-Android-blue)](https://backpack.github.io/android/backpack-compose/net.skyscanner.backpack.compose.iconbullet)
 [![Source code](https://img.shields.io/badge/Source%20code-GitHub-lightgrey)](https://github.com/Skyscanner/backpack-android/tree/main/backpack-compose/src/main/kotlin/net/skyscanner/backpack/compose/iconbullet)
 
-Icon Bullet renders a single icon inside a filled circular container, in one of three sizes and three color types.
+Icon Bullet renders a single icon inside a filled circular container, in one of four sizes (`ExtraSmall`, `Small`, `Medium`, `Large`) and three color types.
 
 ## Default
 
