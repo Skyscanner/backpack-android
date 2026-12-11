@@ -27,7 +27,7 @@ import net.skyscanner.backpack.compose.iconbullet.internal.BpkIconBulletImpl
 fun BpkIconBullet(
     icon: BpkIcon,
     modifier: Modifier = Modifier,
-    size: BpkIconBulletSize = BpkIconBulletSize.Small,
+    size: BpkIconBulletSize = BpkIconBulletSize.ExtraSmall,
     type: BpkIconBulletType = BpkIconBulletType.Loyalty,
 ) {
     BpkIconBulletImpl(
@@ -39,6 +39,7 @@ fun BpkIconBullet(
 }
 
 enum class BpkIconBulletSize {
+    ExtraSmall,
     Small,
     Medium,
     Large,
