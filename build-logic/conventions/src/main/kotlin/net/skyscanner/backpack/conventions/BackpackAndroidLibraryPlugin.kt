@@ -20,7 +20,6 @@ package net.skyscanner.backpack.conventions
 
 import SdkVersions
 import com.android.build.api.dsl.LibraryExtension
-import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
@@ -39,11 +38,6 @@ class BackpackAndroidLibraryPlugin : Plugin<Project> {
                 defaultConfig {
                     minSdk = SdkVersions.MIN_SDK
                     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-                }
-
-                compileOptions {
-                    sourceCompatibility = JavaVersion.VERSION_21
-                    targetCompatibility = JavaVersion.VERSION_21
                 }
 
                 lint {
