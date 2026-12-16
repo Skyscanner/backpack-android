@@ -29,6 +29,22 @@ plugins {
 
 apply(from = file("publish-root.gradle.kts"))
 
+allprojects {
+    listOf("com.android.application", "com.android.library", "org.jetbrains.kotlin.jvm").forEach { id ->
+        pluginManager.withPlugin(id) {
+            extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinBaseExtension> {
+                jvmToolchain(21)
+            }
+        }
+    }
+
+    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+        }
+    }
+}
+
 extra["group"] = "net.skyscanner.backpack"
 
 subprojects {
