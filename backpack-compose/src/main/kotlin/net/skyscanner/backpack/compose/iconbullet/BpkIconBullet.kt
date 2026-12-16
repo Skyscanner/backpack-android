@@ -46,6 +46,7 @@ enum class BpkIconBulletSize {
 }
 
 enum class BpkIconBulletType {
+    Default,
     Loyalty,
     Strong,
     Brand,

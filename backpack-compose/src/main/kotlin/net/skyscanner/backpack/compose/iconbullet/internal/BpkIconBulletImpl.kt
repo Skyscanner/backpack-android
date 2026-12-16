@@ -72,13 +72,14 @@ private val BpkIconBulletSize.iconSize: Dp
 @DrawableRes
 private fun BpkIcon.drawableFor(size: BpkIconBulletSize): Int =
     when (size) {
-        BpkIconBulletSize.ExtraSmall, BpkIconBulletSize.Small -> small
-        BpkIconBulletSize.Medium, BpkIconBulletSize.Large -> large
+        BpkIconBulletSize.ExtraSmall, BpkIconBulletSize.Small, BpkIconBulletSize.Medium -> small
+        BpkIconBulletSize.Large -> large
     }
 
 private val BpkIconBulletType.backgroundColor: Color
     @Composable
     get() = when (this) {
+        BpkIconBulletType.Default -> BpkTheme.colors.surfaceDefault
         BpkIconBulletType.Loyalty -> BpkTheme.colors.statusLoyaltySpot
         BpkIconBulletType.Strong -> BpkTheme.colors.corePrimary
         BpkIconBulletType.Brand -> BpkTheme.colors.coreAccent
@@ -87,6 +88,7 @@ private val BpkIconBulletType.backgroundColor: Color
 private val BpkIconBulletType.contentColor: Color
     @Composable
     get() = when (this) {
+        BpkIconBulletType.Default -> BpkTheme.colors.textPrimary
         BpkIconBulletType.Loyalty -> BpkTheme.colors.textOnLight
         BpkIconBulletType.Strong -> BpkTheme.colors.textOnDark
         BpkIconBulletType.Brand -> BpkTheme.colors.textPrimaryInverse

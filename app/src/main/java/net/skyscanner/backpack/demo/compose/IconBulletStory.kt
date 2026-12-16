@@ -18,6 +18,7 @@
 
 package net.skyscanner.backpack.demo.compose
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,10 +27,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import net.skyscanner.backpack.compose.icon.BpkIcon
 import net.skyscanner.backpack.compose.iconbullet.BpkIconBullet
 import net.skyscanner.backpack.compose.iconbullet.BpkIconBulletSize
 import net.skyscanner.backpack.compose.iconbullet.BpkIconBulletType
+import net.skyscanner.backpack.compose.theme.BpkTheme
 import net.skyscanner.backpack.compose.tokens.BpkSpacing
 import net.skyscanner.backpack.compose.tokens.TrendDown
 import net.skyscanner.backpack.demo.components.IconBulletComponent
@@ -40,12 +43,15 @@ import net.skyscanner.backpack.demo.meta.ComposeStory
 @ComposeStory
 fun IconBulletStory(modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.padding(BpkSpacing.Base),
+        modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(BpkSpacing.Base),
     ) {
         BpkIconBulletType.entries.forEach { type ->
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(type.rowBackground())
+                    .padding(vertical = BpkSpacing.Md, horizontal = BpkSpacing.Base),
                 horizontalArrangement = Arrangement.spacedBy(BpkSpacing.Base),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -60,3 +66,10 @@ fun IconBulletStory(modifier: Modifier = Modifier) {
         }
     }
 }
+
+@Composable
+private fun BpkIconBulletType.rowBackground() =
+    when (this) {
+        BpkIconBulletType.Default -> BpkTheme.colors.surfaceHighlight
+        else -> Color.Transparent
+    }
